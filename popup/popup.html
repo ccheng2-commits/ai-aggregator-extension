@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Aggregator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>🤖 AI Aggregator</h1>
+    </div>
+
+    <!-- Question Input -->
+    <div class="form-group">
+      <label>你的问题</label>
+      <textarea id="questionInput" rows="3" placeholder="输入你想问的问题..."></textarea>
+    </div>
+
+    <!-- AI Selection -->
+    <div class="form-group">
+      <label>选择 AI</label>
+      <div class="checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="checkClaude" checked>
+          <span>Claude</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="checkChatGPT" checked>
+          <span>ChatGPT</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="checkGemini" checked>
+          <span>Gemini (汇总)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Send Button -->
+    <button id="sendBtn" class="btn btn-primary">发送问题</button>
+
+    <!-- Status Area -->
+    <div id="statusArea" class="status-area hidden">
+      <div class="spinner"></div>
+      <span id="statusText">准备中...</span>
+    </div>
+
+    <!-- Results Area -->
+    <div id="resultsArea" class="results-area hidden">
+      <h3>回答结果</h3>
+
+      <!-- Claude Result -->
+      <div id="resultClaude" class="result-card hidden">
+        <div class="result-header">
+          <span class="dot dot-purple"></span>
+          <span class="result-title">Claude</span>
+          <span id="claudeStatus" class="result-status"></span>
+        </div>
+        <div class="result-content" id="resultClaudeText"></div>
+      </div>
+
+      <!-- ChatGPT Result -->
+      <div id="resultChatGPT" class="result-card hidden">
+        <div class="result-header">
+          <span class="dot dot-green"></span>
+          <span class="result-title">ChatGPT</span>
+          <span id="chatgptStatus" class="result-status"></span>
+        </div>
+        <div class="result-content" id="resultChatGPTText"></div>
+      </div>
+
+      <!-- Gemini/Summary Result -->
+      <div id="resultGemini" class="result-card hidden">
+        <div class="result-header">
+          <span class="dot dot-blue"></span>
+          <span class="result-title">Gemini 汇总</span>
+          <span id="geminiStatus" class="result-status"></span>
+        </div>
+        <div class="result-content result-summary" id="resultGeminiText"></div>
+      </div>
+
+      <!-- Copy Button -->
+      <button id="copyBtn" class="btn btn-secondary hidden">
+        📋 复制全部结果
+      </button>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorArea" class="message-area error-area hidden">
+      <p id="errorText"></p>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successArea" class="message-area success-area hidden">
+      <p id="successText"></p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

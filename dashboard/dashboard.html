@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Aggregator</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+          <span>AI Aggregator</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="settingsBtn" class="icon-btn" title="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Input Section -->
+      <section class="input-section">
+        <div class="input-container">
+          <textarea 
+            id="questionInput" 
+            placeholder="输入你想问的问题，同时向多个 AI 提问并获取汇总..."
+            rows="3"
+          ></textarea>
+          <div class="input-actions">
+            <div class="ai-toggles">
+              <label class="ai-toggle" data-ai="claude">
+                <input type="checkbox" id="checkClaude" checked>
+                <span class="toggle-pill">
+                  <span class="toggle-dot"></span>
+                  <span class="toggle-label">Claude</span>
+                </span>
+              </label>
+              <label class="ai-toggle" data-ai="chatgpt">
+                <input type="checkbox" id="checkChatGPT" checked>
+                <span class="toggle-pill">
+                  <span class="toggle-dot"></span>
+                  <span class="toggle-label">ChatGPT</span>
+                </span>
+              </label>
+              <label class="ai-toggle" data-ai="gemini">
+                <input type="checkbox" id="checkGemini" checked>
+                <span class="toggle-pill">
+                  <span class="toggle-dot"></span>
+                  <span class="toggle-label">Gemini</span>
+                </span>
+              </label>
+              <label class="ai-toggle" data-ai="perplexity">
+                <input type="checkbox" id="checkPerplexity" checked>
+                <span class="toggle-pill">
+                  <span class="toggle-dot"></span>
+                  <span class="toggle-label">Perplexity</span>
+                </span>
+              </label>
+            </div>
+            <button id="sendBtn" class="send-btn">
+              <span>发送问题</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Status Bar -->
+      <div id="statusBar" class="status-bar hidden">
+        <div class="status-content">
+          <div class="status-spinner"></div>
+          <span id="statusText">准备中...</span>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <section id="resultsSection" class="results-section hidden">
+        <div class="results-grid">
+          <!-- Claude Card -->
+          <div id="cardClaude" class="result-card" data-ai="claude">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="ai-icon claude-icon">C</div>
+                <span>Claude</span>
+              </div>
+              <div id="statusClaude" class="card-status">等待中</div>
+            </div>
+            <div class="card-body">
+              <div id="resultClaude" class="card-content">
+                <div class="placeholder-text">等待发送问题...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ChatGPT Card -->
+          <div id="cardChatGPT" class="result-card" data-ai="chatgpt">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="ai-icon chatgpt-icon">G</div>
+                <span>ChatGPT</span>
+              </div>
+              <div id="statusChatGPT" class="card-status">等待中</div>
+            </div>
+            <div class="card-body">
+              <div id="resultChatGPT" class="card-content">
+                <div class="placeholder-text">等待发送问题...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gemini Card -->
+          <div id="cardGemini" class="result-card" data-ai="gemini">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="ai-icon gemini-icon">G</div>
+                <span>Gemini</span>
+              </div>
+              <div id="statusGemini" class="card-status">等待中</div>
+            </div>
+            <div class="card-body">
+              <div id="resultGemini" class="card-content">
+                <div class="placeholder-text">等待发送问题...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Perplexity Card -->
+          <div id="cardPerplexity" class="result-card" data-ai="perplexity">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="ai-icon perplexity-icon">P</div>
+                <span>Perplexity</span>
+              </div>
+              <div id="statusPerplexity" class="card-status">等待中</div>
+            </div>
+            <div class="card-body">
+              <div id="resultPerplexity" class="card-content">
+                <div class="placeholder-text">等待发送问题...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summarySection" class="summary-section hidden">
+          <div class="summary-card">
+            <div class="summary-header">
+              <div class="summary-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <span>AI 汇总分析</span>
+              </div>
+              <div id="statusSummary" class="card-status">等待中</div>
+            </div>
+            <div class="summary-body">
+              <div id="resultSummary" class="summary-content">
+                <div class="placeholder-text">所有 AI 回答完成后自动生成汇总...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="actionButtons" class="action-buttons hidden">
+          <button id="copyBtn" class="action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>复制全部</span>
+          </button>
+          <button id="saveNotionBtn" class="action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            <span>保存到 Notion</span>
+          </button>
+          <button id="resetBtn" class="action-btn secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+            <span>重新开始</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>设置</h2>
+          <button id="closeSettings" class="close-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-group">
+            <h3>Notion 集成</h3>
+            <div class="setting-field">
+              <label for="notionApiKey">API Key</label>
+              <input type="password" id="notionApiKey" placeholder="secret_xxx...">
+            </div>
+            <div class="setting-field">
+              <label for="notionDbId">Database ID</label>
+              <input type="text" id="notionDbId" placeholder="32位字符...">
+            </div>
+          </div>
+          <div class="setting-group">
+            <h3>汇总设置</h3>
+            <div class="setting-field">
+              <label class="checkbox-setting">
+                <input type="checkbox" id="autoSummary" checked>
+                <span>自动生成汇总（使用 Gemini）</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="saveSettings" class="primary-btn">保存设置</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
+
+

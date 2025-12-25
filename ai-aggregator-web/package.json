@@ -1,0 +1,17 @@
+{
+  "name": "ai-aggregator-web",
+  "version": "1.0.0",
+  "description": "同时向多个 AI 提问并汇总回答",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1"
+  }
+}
+
+

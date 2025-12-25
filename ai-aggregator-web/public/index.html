@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Aggregator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Animated Background -->
+    <div class="bg-pattern"></div>
+    
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span>AI Aggregator</span>
+      </div>
+      <button id="settingsBtn" class="settings-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Input Section -->
+      <section class="input-section">
+        <div class="input-box">
+          <!-- File Preview Area -->
+          <div id="filePreview" class="file-preview hidden">
+            <div id="fileList" class="file-list"></div>
+          </div>
+          <textarea
+            id="questionInput"
+            placeholder="输入你想问的问题，同时向多个 AI 提问..."
+            rows="3"
+          ></textarea>
+          <div class="input-footer">
+            <!-- File Upload Button -->
+            <div class="upload-area">
+              <input type="file" id="fileInput" multiple accept="image/*,.pdf,.txt,.md,.json,.csv" hidden>
+              <button id="uploadBtn" class="upload-btn" title="上传图片或文件">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                </svg>
+              </button>
+            </div>
+            <div class="ai-selectors">
+              <div class="ai-selector-group" data-provider="openai">
+                <label class="ai-chip">
+                  <input type="checkbox" id="checkOpenAI" checked>
+                  <span class="chip-content">
+                    <span class="chip-dot"></span>
+                    <span>ChatGPT</span>
+                  </span>
+                </label>
+                <select id="modelOpenAI" class="model-select">
+                  <option value="gpt-4o-mini">gpt-4o-mini</option>
+                  <option value="gpt-4o">gpt-4o</option>
+                  <option value="o3-mini">o3-mini</option>
+                  <option value="o1-mini">o1-mini</option>
+                  <option value="o1">o1</option>
+                </select>
+              </div>
+              <div class="ai-selector-group" data-provider="anthropic">
+                <label class="ai-chip">
+                  <input type="checkbox" id="checkAnthropic" checked>
+                  <span class="chip-content">
+                    <span class="chip-dot"></span>
+                    <span>Claude</span>
+                  </span>
+                </label>
+                <select id="modelAnthropic" class="model-select">
+                  <option value="claude-sonnet-4-20250514">claude-sonnet-4</option>
+                  <option value="claude-3-5-sonnet-20241022">claude-3.5-sonnet</option>
+                  <option value="claude-3-5-haiku-20241022">claude-3.5-haiku</option>
+                  <option value="claude-opus-4-20250514">claude-opus-4</option>
+                </select>
+              </div>
+              <div class="ai-selector-group" data-provider="gemini">
+                <label class="ai-chip">
+                  <input type="checkbox" id="checkGemini" checked>
+                  <span class="chip-content">
+                    <span class="chip-dot"></span>
+                    <span>Gemini</span>
+                  </span>
+                </label>
+                <select id="modelGemini" class="model-select">
+                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                  <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                  <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                  <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                </select>
+              </div>
+              <div class="ai-selector-group" data-provider="perplexity">
+                <label class="ai-chip">
+                  <input type="checkbox" id="checkPerplexity">
+                  <span class="chip-content">
+                    <span class="chip-dot"></span>
+                    <span>Perplexity</span>
+                  </span>
+                </label>
+                <select id="modelPerplexity" class="model-select">
+                  <option value="sonar">sonar</option>
+                  <option value="sonar-pro">sonar-pro</option>
+                  <option value="sonar-reasoning">sonar-reasoning</option>
+                </select>
+              </div>
+            </div>
+            <button id="sendBtn" class="send-btn">
+              <span>发送</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="hint">提示：按 <kbd>Enter</kbd> 发送，<kbd>Shift</kbd>+<kbd>Enter</kbd> 换行</p>
+      </section>
+
+      <!-- Results Section -->
+      <section id="resultsSection" class="results-section hidden">
+        <!-- Status -->
+        <div id="statusBar" class="status-bar">
+          <div class="status-spinner"></div>
+          <span id="statusText">正在请求 AI 回答...</span>
+        </div>
+
+        <!-- Summary Section (moved to top) -->
+        <div id="summarySection" class="summary-section hidden">
+          <article class="summary-card">
+            <header class="summary-header">
+              <div class="summary-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <h3>AI 汇总分析</h3>
+              </div>
+              <span id="statusSummary" class="card-status">等待中</span>
+            </header>
+            <div class="summary-body">
+              <div id="resultSummary" class="summary-content"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- AI Cards Grid -->
+        <div class="cards-grid">
+          <!-- ChatGPT -->
+          <article id="cardOpenAI" class="ai-card" data-provider="openai">
+            <header class="card-header">
+              <div class="card-title">
+                <div class="ai-badge openai">GPT</div>
+                <h3>ChatGPT</h3>
+              </div>
+              <span id="statusOpenAI" class="card-status">等待中</span>
+            </header>
+            <div class="card-body">
+              <div id="resultOpenAI" class="card-content"></div>
+            </div>
+          </article>
+
+          <!-- Claude -->
+          <article id="cardAnthropic" class="ai-card" data-provider="anthropic">
+            <header class="card-header">
+              <div class="card-title">
+                <div class="ai-badge anthropic">C</div>
+                <h3>Claude</h3>
+              </div>
+              <span id="statusAnthropic" class="card-status">等待中</span>
+            </header>
+            <div class="card-body">
+              <div id="resultAnthropic" class="card-content"></div>
+            </div>
+          </article>
+
+          <!-- Gemini -->
+          <article id="cardGemini" class="ai-card" data-provider="gemini">
+            <header class="card-header">
+              <div class="card-title">
+                <div class="ai-badge gemini">G</div>
+                <h3>Gemini</h3>
+              </div>
+              <span id="statusGemini" class="card-status">等待中</span>
+            </header>
+            <div class="card-body">
+              <div id="resultGemini" class="card-content"></div>
+            </div>
+          </article>
+
+          <!-- Perplexity -->
+          <article id="cardPerplexity" class="ai-card" data-provider="perplexity">
+            <header class="card-header">
+              <div class="card-title">
+                <div class="ai-badge perplexity">P</div>
+                <h3>Perplexity</h3>
+              </div>
+              <span id="statusPerplexity" class="card-status">等待中</span>
+            </header>
+            <div class="card-body">
+              <div id="resultPerplexity" class="card-content"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Actions -->
+        <div id="actionsBar" class="actions-bar hidden">
+          <button id="copyBtn" class="action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>复制全部</span>
+          </button>
+          <button id="resetBtn" class="action-btn secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+            <span>重新开始</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-dialog">
+        <header class="modal-header">
+          <h2>API 设置</h2>
+          <button id="closeModal" class="close-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <p class="modal-hint">输入各 AI 的 API Key（保存在本地浏览器中）</p>
+          
+          <div class="api-field">
+            <label for="apiOpenAI">
+              <span class="field-badge openai">GPT</span>
+              OpenAI API Key
+            </label>
+            <input type="password" id="apiOpenAI" placeholder="sk-...">
+          </div>
+          
+          <div class="api-field">
+            <label for="apiAnthropic">
+              <span class="field-badge anthropic">C</span>
+              Anthropic API Key
+            </label>
+            <input type="password" id="apiAnthropic" placeholder="sk-ant-...">
+          </div>
+          
+          <div class="api-field">
+            <label for="apiGemini">
+              <span class="field-badge gemini">G</span>
+              Google AI API Key
+            </label>
+            <input type="password" id="apiGemini" placeholder="AIza...">
+          </div>
+          
+          <div class="api-field">
+            <label for="apiPerplexity">
+              <span class="field-badge perplexity">P</span>
+              Perplexity API Key
+            </label>
+            <input type="password" id="apiPerplexity" placeholder="pplx-...">
+          </div>
+
+          <div class="summary-provider-field">
+            <label for="summaryProvider">汇总使用的 AI</label>
+            <select id="summaryProvider">
+              <option value="gemini">Gemini (推荐)</option>
+              <option value="openai">ChatGPT</option>
+              <option value="anthropic">Claude</option>
+            </select>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button id="saveSettingsBtn" class="primary-btn">保存设置</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
